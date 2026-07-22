@@ -1,0 +1,245 @@
+# deIDmachine Activity — operational profile of ESA Activity
+# JSON Schema 2020-12. Implementation contract, subordinate to deIDmachine architecture + ESA.
+# Self-contained restatement of the ESA Activity 1.0.0 contract (no cross-repo $ref),
+# narrowed and extended for the de-identification service.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://deidmachine.dev/schema/operational/activity/1.0.0"
+title: "deIDmachine Activity"
+type: "object"
+
+description: >
+  Records a SINGLE, indivisible human or automated operation performed during a
+  de-identification Job — one operation per record. Multi-step pipelines
+  (import, OCR, detect, review, export) are recorded as many Activities linked
+  by Relationships, never bundled into one compound record.
+  Conforms to ESA Activity contractVersion 1.0.0: same required core
+  (id, activityType, agentRef, performedAt, contractVersion), same act-time and
+  provenance rules, same exclusions. It adds operational linkage (jobRef,
+  executionRef, activitySequence, profileVersion) and its own controlled
+  vocabularies. Operational results (candidates, detector runs, review
+  decisions, replacement assignments, transformation rules, validation
+  findings, outputs) and Job lifecycle state are SEPARATE referenced records —
+  never embedded here.
+
+x-profile:
+  base: "ESA Activity 1.0.0"
+  esaModel: "Instrumentation / Activity Model"
+  vocabularyPrinciple: >
+    activityType names what was DONE — never what was concluded, approved,
+    found, or what state resulted. A decision is a referenced Review/Governance
+    Decision; a finding is a referenced Validation Finding; Job/output state is
+    owned by the Job/object. Terms like "candidate-confirmed", "source-admitted",
+    "job-completed", "output-released" are outcomes and are deliberately absent.
+  atomicity: >
+    A Job produces multiple Activities, each representing one bounded operation
+    at the granularity required for traceability. Distinct pipeline steps are
+    never bundled into one Activity. The exact replacement granularity (per
+    occurrence, entity, assignment, document, or transformation pass) is left to
+    implementation fixtures, not fixed by this contract.
+  boundary: >
+    The Job owns operational lifecycle state; Activities record the events that
+    cause its transitions. A review Activity records that reviewing occurred; the
+    decision it produced is a separate Review Decision referenced via outputRefs.
+  identifiers: "All identifiers are opaque UUIDs — never embed names, source text, filenames with protected data, roles, titles, or classifications. The nil UUID is rejected."
+
+$defs:
+
+  uuid:
+    type: "string"
+    format: "uuid"
+    pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    not:
+      const: "00000000-0000-0000-0000-000000000000"
+
+  uuidOrNull:
+    anyOf:
+      - $ref: "#/$defs/uuid"
+      - type: "null"
+
+  toolUsage:
+    type: "object"
+    additionalProperties: false
+    required: ["toolRef"]
+    properties:
+      toolRef:
+        $ref: "#/$defs/uuid"
+      role:
+        type: ["string", "null"]
+        enum: ["primary", "ocr", "parser", "detector", "classifier", "replacement", "validation", "fallback", "human-interface", null]
+      configuration:
+        type: ["object", "null"]
+        description: >
+          Reproducibility configuration only. Never store access tokens, private
+          paths containing identifiers, raw prompts containing protected content,
+          or tool-reported confidence (tool scores belong on the detector-run or
+          Assessment record, not here).
+
+properties:
+
+  # --- Required core (ESA Activity 1.0.0) -----------------------------------
+
+  id:
+    $ref: "#/$defs/uuid"
+
+  activityType:
+    type: "string"
+    description: >
+      deIDmachine controlled operation vocabulary. Names the operation performed,
+      never its outcome (see x-profile.vocabularyPrinciple). Detection mechanism
+      and OCR-as-means are expressed through `method`, not through separate types.
+    enum:
+      # --- Job and source handling ---
+      - "job-created"
+      - "source-received"
+      - "source-admission-reviewed"     # the review operation; the admit/reject OUTCOME is a Governance Decision in outputRefs
+      - "artifact-imported"
+      - "artifact-normalized"
+      - "artifact-converted"
+      # --- Text acquisition and extraction ---
+      - "text-extracted"                # for OCR-produced text use method: optical-character-recognition
+      - "ocr-performed"                 # retained for when the OCR ATTEMPT itself matters even if it yields no usable text
+      - "layout-extracted"
+      - "metadata-extracted"
+      - "content-segmented"
+      # --- Detection (mechanism -> method: dictionary-based | pattern-based | model-assisted) ---
+      - "entity-detection-performed"
+      - "candidate-generated"
+      # --- Evidence and scaffold construction ---
+      - "evidence-container-created"
+      - "candidate-context-collected"
+      - "entity-scaffold-assembled"
+      - "role-mapping-proposed"
+      # --- Human review (operations only; decisions/findings are referenced records) ---
+      - "review-initiated"
+      - "candidate-reviewed"
+      - "review-decision-recorded"      # operation of creating a Review Decision record
+      - "validation-finding-recorded"   # replaces false-positive/false-negative-recorded; the finding is the referenced record
+      # --- Dictionary and prior updates ---
+      - "dictionary-entry-created"
+      - "dictionary-entry-updated"
+      - "dictionary-entry-retired"
+      - "confirmed-prior-added"
+      - "confirmed-prior-removed"
+      # --- Role and replacement assignment ---
+      - "role-assignment-proposed"
+      - "role-assignment-reviewed"
+      - "replacement-assigned"          # authoring the Replacement Assignment record (distinct from replacement-performed)
+      - "replacement-reassigned"
+      # (replacement-withdrawn omitted: model as replacement-assignment-revised until Assignment versioning is decided)
+      # --- Transformation ---
+      - "redaction-performed"
+      - "replacement-performed"         # applying an assignment during transformation (distinct from replacement-assigned)
+      - "document-transformed"
+      - "metadata-sanitized"
+      - "filename-sanitized"
+      - "output-rendered"
+      # --- Validation (some may later become validationType values) ---
+      - "validation-performed"
+      - "identifier-scan-performed"
+      - "residual-phi-scan-performed"
+      - "replacement-consistency-checked"
+      - "output-compared"
+      - "manual-quality-check-performed"
+      # --- Correction, revision, execution ---
+      - "correction-performed"
+      - "review-decision-revised"
+      - "replacement-assignment-revised"
+      - "artifact-reprocessed"
+      - "job-retried"
+      # --- Export and delivery ---
+      - "sanitized-output-created"
+      - "output-exported"               # movement of the output out of the processing environment
+      - "release-decision-recorded"     # replaces output-released/withheld; the released|withheld OUTCOME is the referenced decision
+      - "job-finalized"                 # the finalize operation; the completed OUTCOME is Job state
+      - "job-failure-recorded"          # recording a failure event; the failed OUTCOME is Job state
+
+  agentRef:
+    $ref: "#/$defs/uuid"
+    description: "Agent record (human or automated). Human-vs-automated is a property of the Agent, not of this record."
+
+  performedAt:
+    type: "string"
+    format: "date-time"
+    description: "Act-time only."
+
+  contractVersion:
+    const: "1.0.0"
+    description: "ESA Activity base contract this record conforms to. Pinned to the restated base version."
+
+  # --- deIDmachine profile fields -------------------------------------------
+
+  profileVersion:
+    const: "1.0.0"
+    description: "Version of the deIDmachine Activity profile contract. Pinned to this schema's version."
+
+  jobRef:
+    $ref: "#/$defs/uuid"
+    description: "The deIDmachine Job (operational container, not an ESA Construct) within which this Activity occurred."
+
+  executionRef:
+    $ref: "#/$defs/uuidOrNull"
+    description: "Optional particular execution/attempt within a Job (retry, alternate configuration, resumed run)."
+
+  activitySequence:
+    type: ["integer", "null"]
+    minimum: 0
+    description: "Convenience ordering within a Job/execution. Does not replace performedAt or typed relationships."
+
+  # --- Optional core (ESA Activity 1.0.0) -----------------------------------
+
+  method:
+    type: ["string", "null"]
+    description: >
+      Technique by which the operation was performed — a single conceptual axis.
+      Must not duplicate activityType. Agency (human/automated) is on the Agent;
+      invocation surface (command-line/service-call) and interaction mode
+      (batch/interactive) are execution context, not method. The exact model or
+      tool belongs in toolUsages.
+    enum: ["rule-based", "dictionary-based", "pattern-based", "model-assisted", "optical-character-recognition", "structured-parser", null]
+
+  toolUsages:
+    type: "array"
+    default: []
+    uniqueItems: true
+    items:
+      $ref: "#/$defs/toolUsage"
+
+  inputRefs:
+    type: "array"
+    default: []
+    uniqueItems: true
+    items:
+      $ref: "#/$defs/uuid"
+    description: "Objects consumed/examined (Artifacts, Anchors, Scaffolds, Claims, candidates, prior records). Bare references; typed edges -> Relationship Model."
+
+  outputRefs:
+    type: "array"
+    default: []
+    uniqueItems: true
+    items:
+      $ref: "#/$defs/uuid"
+    description: "Objects produced/changed (Artifact, Anchor, Scaffold, Claim, detector-run, Review/Governance Decision, Replacement Assignment, Validation Finding, transformed output). Referenced, never embedded."
+
+  duration:
+    type: ["string", "null"]
+    format: "duration"
+    pattern: "^P(?!$)(?:\\d+Y)?(?:\\d+M)?(?:\\d+D)?(?:T(?!$)(?:\\d+H)?(?:\\d+M)?(?:\\d+(?:\\.\\d+)?S)?)?$"
+    description: "Optional ISO-8601 elapsed duration; must carry at least one component (bare 'P' is rejected)."
+
+  notes:
+    type: ["string", "null"]
+    minLength: 1
+    description: "Non-evaluative operational context. Must not carry decisions, categories, replacements, or confidence."
+
+required:
+  - "id"
+  - "activityType"
+  - "agentRef"
+  - "performedAt"
+  - "contractVersion"
+  - "profileVersion"
+  - "jobRef"
+
+# Strict: reject any result/decision/status/confidence field smuggled onto the Activity.
+additionalProperties: false

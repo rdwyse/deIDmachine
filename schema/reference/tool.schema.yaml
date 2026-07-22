@@ -1,0 +1,70 @@
+# deIDmachine Tool — reference profile of ESA Tool
+# JSON Schema 2020-12. Self-contained restatement of ESA Tool 1.0.0.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://deidmachine.dev/schema/reference/tool/1.0.0"
+title: "deIDmachine Tool"
+type: "object"
+
+description: >
+  A capability or instrument used by a deIDmachine Agent during an Activity.
+  Conforms to ESA Tool contractVersion 1.0.0 and pins the toolType vocabulary to
+  the instrument kinds the de-identification service uses. Detection models,
+  OCR engines, dictionaries, rulesets, parsers, and validation scanners are all
+  Tools — not Agents. The tool's ROLE in a given operation is recorded on the
+  Activity (toolUsages[].role); its intrinsic kind and version live here.
+
+x-profile:
+  base: "ESA Tool 1.0.0"
+  boundary: "toolType is the instrument's intrinsic kind; toolUsages[].role on the Activity is how it participated in a specific operation."
+
+$defs:
+  uuid:
+    type: "string"
+    format: "uuid"
+    pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    not:
+      const: "00000000-0000-0000-0000-000000000000"
+
+properties:
+
+  id:
+    $ref: "#/$defs/uuid"
+
+  toolType:
+    type: "string"
+    enum: ["ocr-engine", "ner-model", "dictionary", "ruleset", "parser", "classifier", "validation-scanner", "replacement-engine", "library"]
+    description: "Pinned deIDmachine Tool kinds."
+
+  name:
+    type: "string"
+    minLength: 1
+
+  version:
+    type: ["string", "null"]
+    minLength: 1
+
+  vendor:
+    type: ["string", "null"]
+    minLength: 1
+
+  contractVersion:
+    const: "1.0.0"
+    description: "ESA Tool base contract this record conforms to."
+
+  profileVersion:
+    const: "1.0.0"
+    description: "Version of the deIDmachine Tool profile contract."
+
+  notes:
+    type: ["string", "null"]
+    minLength: 1
+
+required:
+  - "id"
+  - "toolType"
+  - "name"
+  - "contractVersion"
+  - "profileVersion"
+
+additionalProperties: false

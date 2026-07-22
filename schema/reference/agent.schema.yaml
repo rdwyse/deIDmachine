@@ -1,0 +1,65 @@
+# deIDmachine Agent — reference profile of ESA Agent
+# JSON Schema 2020-12. Self-contained restatement of ESA Agent 1.0.0.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://deidmachine.dev/schema/reference/agent/1.0.0"
+title: "deIDmachine Agent"
+type: "object"
+
+description: >
+  The entity accountable for performing a deIDmachine Activity. Conforms to ESA
+  Agent contractVersion 1.0.0 and pins the agentType vocabulary to the three
+  kinds deIDmachine recognizes. A reviewer is a `person`; the de-identification
+  system is `software` (even when invoked as a service); a detection model is a
+  Tool, not an Agent, and so is never an Agent here.
+
+x-profile:
+  base: "ESA Agent 1.0.0"
+  boundary: >
+    Service is execution context, not an Agent kind. A model is a Tool. Person
+    vs software is a property of the Agent, and is what makes human-vs-automated
+    Activity distinguishable without inspecting the Activity id.
+
+$defs:
+  uuid:
+    type: "string"
+    format: "uuid"
+    pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    not:
+      const: "00000000-0000-0000-0000-000000000000"
+
+properties:
+
+  id:
+    $ref: "#/$defs/uuid"
+
+  agentType:
+    type: "string"
+    enum: ["person", "organization", "software"]
+    description: "Pinned deIDmachine Agent kinds. Not service/model/library/device."
+
+  name:
+    type: "string"
+    minLength: 1
+    description: "Operational label (reviewer handle, team, or system name). Not protected data of a data subject."
+
+  contractVersion:
+    const: "1.0.0"
+    description: "ESA Agent base contract this record conforms to."
+
+  profileVersion:
+    const: "1.0.0"
+    description: "Version of the deIDmachine Agent profile contract."
+
+  notes:
+    type: ["string", "null"]
+    minLength: 1
+
+required:
+  - "id"
+  - "agentType"
+  - "name"
+  - "contractVersion"
+  - "profileVersion"
+
+additionalProperties: false

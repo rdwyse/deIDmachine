@@ -1,0 +1,8 @@
+# Valid deIDmachine Tool — the local NER detection model.
+# Referenced from an Activity as toolUsages[].toolRef with role "detector".
+id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+toolType: "ner-model"
+name: "local-ner-model"
+version: "1.2.0"
+contractVersion: "1.0.0"
+profileVersion: "1.0.0"

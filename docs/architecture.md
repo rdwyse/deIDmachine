@@ -126,6 +126,27 @@ The de-identification workflow should not manufacture explanatory constructs whe
 
 Operational objects belong to deIDmachine rather than the ESA Construct Model.
 
+### Activity
+
+Records a bounded human or automated operation performed during a de-identification Job.
+
+Examples include:
+
+- source admission;
+- text extraction;
+- candidate Anchor generation;
+- Scaffold construction;
+- human review;
+- Claim creation;
+- replacement assignment;
+- transformation;
+- validation; and
+- export.
+
+Activities preserve provenance by identifying the actor or process, inputs, outputs, configuration, software or model version, and execution time.
+
+An Activity records that an operation occurred. It does not independently establish the correctness of its outputs.
+
 ### Job
 
 Tracks one execution of the de-identification workflow, including input, status, configuration, review state, and outputs.
@@ -176,19 +197,34 @@ The rendered privacy-safe product.
 
 The output may subsequently be admitted into an evidentiary corpus as a new ESA Artifact through a separate act of Selection. It does not automatically become an Artifact merely because it was produced.
 
+### Validation Finding
+
+Records one discrete condition identified during validation of an Output Artifact.
+
+Examples include:
+
+- an unresolved sensitive Anchor;
+- an inconsistent replacement;
+- a replacement collision;
+- a missing document section;
+- malformed output; or
+- residual identifying information.
+
+A Validation Finding records an individual issue or confirmed condition. It does not by itself determine the overall validation outcome.
+
 ### Validation Result
 
-Records checks performed against the rendered output.
+Aggregates the Validation Findings and other validation checks associated with an Output Artifact.
 
-Examples:
+A Validation Result may record:
 
-* unresolved approved sensitive Anchors;
-* inconsistent replacements;
-* replacement collisions;
-* lost document sections;
-* malformed output;
-* residual identifiers;
-* reviewer sign-off state.
+- overall pass, fail, or review-required status;
+- the Findings considered;
+- checks completed;
+- reviewer sign-off; and
+- validation configuration.
+
+The Validation Result is the aggregate outcome; Validation Findings are its individually traceable components.
 
 ## Separation of concerns
 

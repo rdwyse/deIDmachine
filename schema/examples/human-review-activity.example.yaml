@@ -1,0 +1,17 @@
+# Valid deIDmachine Activity — a human reviews a candidate.
+# The Activity records that reviewing occurred; the DECISION is a separate
+# Review Decision referenced via outputRefs.
+id: "7d444840-9dc0-11d1-b245-5ffdce74fad2"
+activityType: "candidate-reviewed"
+agentRef: "e1e2e3e4-1111-4222-8333-444455556666"   # human Agent record
+performedAt: "2026-07-21T19:15:00Z"
+contractVersion: "1.0.0"
+profileVersion: "1.0.0"
+jobRef: "11111111-2222-4333-8444-555555555555"
+activitySequence: 11
+method: null   # technique not applicable; the Agent record conveys that this was a human
+inputRefs:
+  - "cccccccc-1111-4222-8333-444455556666"   # candidate under review
+outputRefs:
+  - "dddddddd-1111-4222-8333-444455556666"   # Review Decision record
+notes: null

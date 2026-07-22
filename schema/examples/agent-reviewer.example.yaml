@@ -1,0 +1,7 @@
+# Valid deIDmachine Agent — a human reviewer.
+# name is an operational handle, NOT the reviewer's or any data subject's real identity.
+id: "e1e2e3e4-1111-4222-8333-444455556666"
+agentType: "person"
+name: "reviewer-a17"
+contractVersion: "1.0.0"
+profileVersion: "1.0.0"

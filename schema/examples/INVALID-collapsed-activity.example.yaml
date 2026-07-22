@@ -1,0 +1,15 @@
+# INVALID on purpose — demonstrates the boundary the schema enforces.
+# This record collapses the Activity, its result, its assessment, and its
+# downstream transformation into one object. It MUST fail validation
+# (additionalProperties: false rejects decision/phiCategory/replacement/confidence).
+id: "99999999-1111-4222-8333-444455556666"
+activityType: "candidate-reviewed"
+agentRef: "e1e2e3e4-1111-4222-8333-444455556666"
+performedAt: "2026-07-21T19:15:00Z"
+contractVersion: "1.0.0"
+profileVersion: "1.0.0"
+jobRef: "11111111-2222-4333-8444-555555555555"
+decision: "confirmed"          # -> Review Decision record
+phiCategory: "person-name"     # -> Claim / detector-run
+replacement: "Student-A"       # -> Replacement Assignment
+confidence: 0.97               # -> Assessment
